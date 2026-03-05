@@ -22,7 +22,6 @@ TEST_CASE("note_lock and note_unlock do not deadlock", "[mutex]") {
 
 TEST_CASE("mutex provides mutual exclusion across threads", "[mutex]") {
     std::atomic<int> counter{0};
-    bool race_detected = false;
 
     auto worker = [&]() {
         for (int i = 0; i < 500; i++) {
