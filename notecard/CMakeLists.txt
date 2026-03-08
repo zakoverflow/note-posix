@@ -1,8 +1,11 @@
 set(NOTE_C_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../note-c)
 
-add_library(note_posix STATIC)
+# Compile note-c upstream sources as a separate object library so they don't
+# inherit our strict warning flags. note-c is a third-party dependency and
+# it's not our place to enforce -Werror on code we don't own.
+add_library(note_c_objects OBJECT)
 
-target_sources(note_posix
+target_sources(note_c_objects
     PRIVATE
         ${NOTE_C_DIR}/n_atof.c
         ${NOTE_C_DIR}/n_b64.c
@@ -20,7 +23,20 @@ target_sources(note_posix
         ${NOTE_C_DIR}/n_serial.c
         ${NOTE_C_DIR}/n_str.c
         ${NOTE_C_DIR}/n_ua.c
+)
+
+target_include_directories(note_c_objects
+    PUBLIC
+        ${NOTE_C_DIR}
+)
+
+# note_posix: our own platform-adaptation sources compiled with strict warnings.
+add_library(note_posix STATIC)
+
+target_sources(note_posix
+    PRIVATE
         notecard.c
+        $<TARGET_OBJECTS:note_c_objects>
 )
 
 target_include_directories(note_posix
