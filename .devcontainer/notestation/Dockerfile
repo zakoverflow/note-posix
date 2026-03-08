@@ -3,25 +3,27 @@
 # copyright holder including that found in the LICENSE file.
 
 # Notestation Development Environment for note-posix
-# Extends the note-arduino CI image (which ships with notestation, pipenv, gcc, tio)
-# and adds the CMake build toolchain needed for POSIX C development.
+# Builds on the purpose-built notestation-client image (gcc, gdb, tio, pipenv,
+# notestation client, blues user with dialout/plugdev/gpio) and adds only the
+# CMake build toolchain needed for POSIX C/C++ development.
 
 # Define global arguments
 ARG USER="blues"
 
-# Use the note-arduino CI image as base — it already includes:
-#   - gcc / g++, gdb, tio
-#   - pipenv + notestation client
-#   - dialout / plugdev / gpio groups for serial access
-FROM ghcr.io/blues/note_arduino_ci:latest
+# Use the dedicated notestation-client image as base — it includes:
+#   - gcc, gdb, tio
+#   - pipenv + notestation client (2.3.0)
+#   - blues user (uid=1000) with dialout / plugdev / gpio groups
+FROM ghcr.io/blues/notestation-client:latest
 
 # Import global arguments
 ARG USER="blues"
 
-# Install CMake build tools (not present in the base CI image)
-USER root
+# Install build tools needed for note-posix (not present in the base image).
+# Runs as root (the default user in this image); switches back to blues after.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
+        g++ \
         cmake \
         make \
         ninja-build \
