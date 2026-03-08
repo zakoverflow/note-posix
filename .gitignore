@@ -3,3 +3,7 @@ build/
 *.a
 *.so
 .vscode/
+
+# Secrets and generated devcontainer files
+*.env
+.devcontainer/notestation/ts_config.env

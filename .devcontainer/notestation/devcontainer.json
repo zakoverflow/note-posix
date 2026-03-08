@@ -1,0 +1,50 @@
+// For format details, see https://aka.ms/devcontainer.json.
+{
+    "name": "note-posix Notestation Development Environment",
+
+    // Use docker-compose to spin up the devcontainer + Tailscale sidecar.
+    "dockerComposeFile": "docker-compose.yaml",
+
+    // The service that VS Code attaches to.
+    "service": "devcontainer",
+
+    // Workspace root inside the container.
+    "workspaceFolder": "/workspace",
+
+    // Container environment variables.
+    "containerEnv": {},
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                // C/C++ IntelliSense, code navigation, and debugging
+                "ms-vscode.cpptools",
+                // CMake language support and build integration
+                "ms-vscode.cmake-tools",
+                "twxs.cmake",
+                // Notestation integration (bundled — not on marketplace)
+                "${containerWorkspaceFolder}/.devcontainer/notestation/notestation-2.0.1.vsix",
+                // Quality-of-life
+                "shardulm94.trailing-spaces"
+            ],
+            "settings": {
+                "cmake.buildDirectory": "${workspaceFolder}/build",
+                "cmake.configureArgs": [],
+                "cmake.generator": "Ninja"
+            }
+        }
+    },
+
+    // Pass through the BLUES env var if set on the host.
+    "remoteEnv": {
+        "BLUES": "${localEnv:BLUES}"
+    },
+
+    // Generate a unique Tailscale hostname derived from the local username so
+    // multiple developers can run the devcontainer simultaneously without
+    // hostname collisions on the tailnet.
+    "initializeCommand": "printf 'TS_HOSTNAME=vscode-client-%s\\n' \"${localEnv:USER}\" | tr '[:upper:]' '[:lower:]' | sed 's/^ts_hostname/TS_HOSTNAME/' > .devcontainer/notestation/ts_config.env",
+
+    // Connect as the pre-configured blues user (matches the CI image user).
+    "remoteUser": "blues"
+}
